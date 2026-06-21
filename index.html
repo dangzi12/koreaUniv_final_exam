@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KU-ELLA | 고려대학교 영어영문학과 동아리 관리</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts: Outfit & Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo">KU</div>
+                <div class="brand-text">
+                    <h1>KU-ELLA</h1>
+                    <span>영문학과 동아리</span>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-pie"></i> 대시보드
+                </button>
+                <button class="nav-item" data-tab="budget">
+                    <i class="fa-solid fa-wallet"></i> 회비 관리
+                </button>
+                <button class="nav-item" data-tab="schedule">
+                    <i class="fa-solid fa-calendar-days"></i> 일정 관리
+                </button>
+            </nav>
+            <div class="sync-section">
+                <h3>CSV 동기화</h3>
+                <div class="sync-buttons">
+                    <label class="btn btn-secondary sync-btn" for="csv-import-input">
+                        <i class="fa-solid fa-file-import"></i> 가져오기
+                    </label>
+                    <input type="file" id="csv-import-input" accept=".csv" style="display: none;">
+                    <button class="btn btn-primary sync-btn" id="csv-export-btn">
+                        <i class="fa-solid fa-file-export"></i> 내보내기
+                    </button>
+                </div>
+                <p class="sync-status"><i class="fa-solid fa-circle-check"></i> 로컬 저장소 동기화됨</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="welcome-text">
+                    <h2>환영합니다! 👋</h2>
+                    <p>오늘의 동아리 회비 및 일정을 체계적으로 관리해 보세요.</p>
+                </div>
+                <div class="profile">
+                    <div class="avatar"><i class="fa-solid fa-graduation-cap"></i></div>
+                    <span class="user-name">고려대 영문학도</span>
+                </div>
+            </header>
+
+            <!-- Dashboard Tab -->
+            <section id="dashboard" class="tab-content active">
+                <div class="dashboard-grid">
+                    <!-- Status Cards -->
+                    <div class="stats-card total-balance">
+                        <div class="card-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+                        <div class="card-info">
+                            <span class="card-label">현재 잔고</span>
+                            <h3 id="dash-balance">0원</h3>
+                        </div>
+                    </div>
+                    <div class="stats-card total-income">
+                        <div class="card-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                        <div class="card-info">
+                            <span class="card-label">총 수입</span>
+                            <h3 id="dash-income">0원</h3>
+                        </div>
+                    </div>
+                    <div class="stats-card total-expense">
+                        <div class="card-icon"><i class="fa-solid fa-arrow-trend-down"></i></div>
+                        <div class="card-info">
+                            <span class="card-label">총 지출</span>
+                            <h3 id="dash-expense">0원</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-row">
+                    <!-- Chart & Summary -->
+                    <div class="content-card chart-card">
+                        <h3>회비 사용 추이</h3>
+                        <div class="chart-container">
+                            <canvas id="financeChart"></canvas>
+                        </div>
+                    </div>
+                    <!-- Upcoming Schedules -->
+                    <div class="content-card upcoming-card">
+                        <h3>다가오는 일정</h3>
+                        <ul id="dash-upcoming-list" class="upcoming-list">
+                            <!-- JS를 통해 동적 삽입 -->
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="dashboard-row">
+                    <!-- Recent Budgets -->
+                    <div class="content-card recent-budget-card">
+                        <h3>최근 회비 내역</h3>
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>날짜</th>
+                                        <th>구분</th>
+                                        <th>액수</th>
+                                        <th>사용처</th>
+                                        <th>용도</th>
+                                        <th>정산자</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dash-recent-budget-tbody">
+                                    <!-- JS를 통해 동적 삽입 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Budget Management Tab -->
+            <section id="budget" class="tab-content">
+                <div class="section-header">
+                    <h2>회비 내역 관리</h2>
+                    <button class="btn btn-primary" id="add-budget-btn">
+                        <i class="fa-solid fa-plus"></i> 내역 추가
+                    </button>
+                </div>
+                
+                <div class="content-card">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>날짜</th>
+                                    <th>구분</th>
+                                    <th>액수</th>
+                                    <th>사용처</th>
+                                    <th>사용용도</th>
+                                    <th>정산자/입금자</th>
+                                    <th>관리</th>
+                                </tr>
+                            </thead>
+                            <tbody id="budget-list-tbody">
+                                <!-- 동적 삽입 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Schedule Management Tab -->
+            <section id="schedule" class="tab-content">
+                <div class="section-header">
+                    <h2>일정 관리</h2>
+                    <button class="btn btn-primary" id="add-schedule-btn">
+                        <i class="fa-solid fa-plus"></i> 일정 추가
+                    </button>
+                </div>
+
+                <div class="schedule-layout">
+                    <!-- Calendar View -->
+                    <div class="content-card calendar-card">
+                        <div class="calendar-header">
+                            <button id="prev-month-btn" class="btn-icon"><i class="fa-solid fa-chevron-left"></i></button>
+                            <h3 id="calendar-title">2026년 6월</h3>
+                            <button id="next-month-btn" class="btn-icon"><i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                        <div class="calendar-grid">
+                            <div class="day-name">일</div>
+                            <div class="day-name">월</div>
+                            <div class="day-name">화</div>
+                            <div class="day-name">수</div>
+                            <div class="day-name">목</div>
+                            <div class="day-name">금</div>
+                            <div class="day-name">토</div>
+                        </div>
+                        <div id="calendar-days" class="calendar-grid days-grid">
+                            <!-- 달력 날짜 동적 삽입 -->
+                        </div>
+                    </div>
+
+                    <!-- Selected Day Schedule List -->
+                    <div class="content-card day-schedule-card">
+                        <h3 id="selected-date-title">선택된 날짜 일정</h3>
+                        <div id="selected-date-schedule-list" class="selected-schedule-list">
+                            <!-- 동적 삽입 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Budget Modal -->
+    <div id="budget-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="budget-modal-title">회비 내역 추가</h3>
+                <button class="close-btn" id="close-budget-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="budget-form">
+                <input type="hidden" id="budget-id">
+                <div class="form-group">
+                    <label for="budget-date">날짜</label>
+                    <input type="date" id="budget-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="budget-type">구분</label>
+                    <select id="budget-type" required>
+                        <option value="수입">수입</option>
+                        <option value="지출">지출</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="budget-amount">액수 (원)</label>
+                    <input type="number" id="budget-amount" placeholder="예: 10000" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="budget-location">사용처</label>
+                    <input type="text" id="budget-location" placeholder="예: 학생회관 3층 또는 신한은행" required>
+                </div>
+                <div class="form-group">
+                    <label for="budget-purpose">사용용도</label>
+                    <input type="text" id="budget-purpose" placeholder="예: 뒤풀이 안주 구매 또는 1학기 회비 납부" required>
+                </div>
+                <div class="form-group">
+                    <label for="budget-user">입금자/정산자</label>
+                    <input type="text" id="budget-user" placeholder="예: 홍길동" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancel-budget-modal">취소</button>
+                    <button type="submit" class="btn btn-primary">저장</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Schedule Modal -->
+    <div id="schedule-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="schedule-modal-title">일정 추가</h3>
+                <button class="close-btn" id="close-schedule-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="schedule-form">
+                <input type="hidden" id="schedule-id">
+                <div class="form-group">
+                    <label for="schedule-date">날짜</label>
+                    <input type="date" id="schedule-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="schedule-time">시간</label>
+                    <input type="time" id="schedule-time" required>
+                </div>
+                <div class="form-group">
+                    <label for="schedule-title">일정명</label>
+                    <input type="text" id="schedule-title" placeholder="예: 정기 총회" required>
+                </div>
+                <div class="form-group">
+                    <label for="schedule-location">장소</label>
+                    <input type="text" id="schedule-location" placeholder="예: 서관 101호" required>
+                </div>
+                <div class="form-group">
+                    <label for="schedule-target">참석 대상</label>
+                    <input type="text" id="schedule-target" placeholder="예: 동아리 부원 전체" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancel-schedule-modal">취소</button>
+                    <button type="submit" class="btn btn-primary">저장</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
